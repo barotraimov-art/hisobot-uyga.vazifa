@@ -1,0 +1,1 @@
+# hisobot-uyga.vazifa
