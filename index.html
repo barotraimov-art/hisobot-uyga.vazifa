@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="uz" class="notranslate" translate="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google" content="notranslate">
+    <title>Bayt ul Hikma - Davomat Tizimi</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --warning: #f1c40f;
+            --light: #ecf0f1;
+            --dark: #34495e;
+            --accent: #3498db;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            margin: 0;
+            padding: 15px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 10px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--primary);
+            margin-top: 0;
+            border-bottom: 2px solid var(--light);
+            padding-bottom: 12px;
+            font-size: 22px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: var(--dark);
+            font-size: 15px;
+        }
+
+        input[type="date"] {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ccd1d9;
+            font-size: 16px;
+            box-sizing: border-box;
+            background-color: #fff;
+            color: #434a54;
+            outline: none;
+        }
+
+        /* GURUHLAR UCHUN GORIZONTAL SKROL NAVIGATSIYA */
+        .groups-tabs {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 5px 0 10px 0;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Skrolbarni yashirish (chiroyli turishi uchun) */
+        .groups-tabs::-webkit-scrollbar {
+            height: 4px;
+        }
+        .groups-tabs::-webkit-scrollbar-thumb {
+            background-color: #cbd5e0;
+            border-radius: 10px;
+        }
+
+        .tab-btn {
+            flex: 0 0 auto; /* Qisqarib ketmasligi uchun */
+            padding: 10px 20px;
+            background-color: #f0f3f6;
+            color: var(--dark);
+            border: 2px solid transparent;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        /* Aktiv guruh tugmasi stili */
+        .tab-btn.active-tab {
+            background-color: var(--accent);
+            color: white;
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+        }
+
+        #studentsList {
+            margin-top: 15px;
+            max-height: 50vh;
+            overflow-y: auto;
+            padding-right: 5px;
+            border: 1px solid var(--light);
+            border-radius: 8px;
+            padding: 10px;
+            background: #fafbfc;
+        }
+
+        #studentsList::-webkit-scrollbar {
+            width: 6px;
+        }
+        #studentsList::-webkit-scrollbar-thumb {
+            background-color: #cbd5e0;
+            border-radius: 3px;
+        }
+
+        .student-row {
+            display: flex;
+            flex-direction: column;
+            padding: 12px 0;
+            border-bottom: 1px solid #edf2f7;
+        }
+
+        .student-row:last-child {
+            border-bottom: none;
+        }
+
+        .student-name {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 15px;
+            color: var(--dark);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+        }
+
+.btn-status {
+            flex: 1;
+            padding: 10px 5px;
+            border: 1px solid #e6e9ed;
+            border-radius: 6px;
+            background: #ffffff;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            color: #656d78;
+            transition: all 0.2s ease;
+        }
+
+        .btn-status.active-keldi { background-color: var(--success); color: white; border-color: var(--success); }
+        .btn-status.active-kelmadi { background-color: var(--danger); color: white; border-color: var(--danger); }
+        .btn-status.active-kechikdi { background-color: var(--warning); color: #232d37; border-color: var(--warning); }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background-color: #2980b9;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 4px 12px rgba(41, 128, 185, 0.3);
+            transition: all 0.1s;
+        }
+
+        .submit-btn:active {
+            transform: scale(0.99);
+        }
+    </style>
+</head>
+<body onload="initTizim()">
+
+<div class="container">
+    <h2>Bayt ul Hikma davomat</h2>
+    
+    <div class="form-group">
+        <label>Sana:</label>
+        <input type="date" id="dateInput">
+    </div>
+
+    <div class="form-group">
+        <label>Guruhni tanlang (Chapga-o'ngga suring):</label>
+        <!-- Guruhlar tugma shaklida shu yerga chiqadi -->
+        <div class="groups-tabs" id="groupsContainer"></div>
+    </div>
+
+    <div id="studentsList"></div>
+
+    <button class="submit-btn" onclick="sendViaTelegram()">📤 Telegram orqali jo'natish</button>
+</div>
+
+<script>
+    // Guruhlar bazasi
+    const oquvchilarBazi = {
+        "Yanvar milliy guruhi": [
+            "Raimov Barotjon", "Sattorov Diyor", "Nazarov Shoxjahon"
+        ],
+        "A guruh": [
+            "Aliyev Vali", "Karimov Nodir", "Xasano'v Elbek"
+        ],
+        "B guruh": [
+            "Usmonova Gulnoza", "Soliho'jayev Asad", "Hikmatova Laylo"
+        ]
+    };
+
+    let joriyDavomat = {}; 
+    let tanlanganGuruh = ""; // Hozirgi tanlangan guruh nomi
+
+    function initTizim() {
+        // Sanani sozlash
+        const bugun = new Date();
+        const yil = bugun.getFullYear();
+        const oy = String(bugun.getMonth() + 1).padStart(2, '0');
+        const kun = String(bugun.getDate()).padStart(2, '0');
+        document.getElementById("dateInput").value = ${yil}-${oy}-${kun};
+
+        // Guruh tugmalarini yaratish
+        const container = document.getElementById("groupsContainer");
+        container.innerHTML = "";
+        
+        let keys = Object.keys(oquvchilarBazi);
+        if(keys.length > 0) tanlanganGuruh = keys[0]; // Standart birinchisini tanlash
+
+        keys.forEach((guruh, index) => {
+            let btn = document.createElement("button");
+            btn.className = "tab-btn" + (guruh === tanlanganGuruh ? " active-tab" : "");
+            btn.innerText = guruh;
+            btn.onclick = function() {
+                almashtirGuruh(guruh, btn);
+            };
+            container.appendChild(btn);
+        });
+
+        renderStudents();
+    }
+
+    function almashtirGuruh(guruhNomi, element) {
+        tanlanganGuruh = guruhNomi;
+        
+        // Eski aktiv klasslarni o'chirish
+        let buttons = document.querySelectorAll(".tab-btn");
+        buttons.forEach(b => b.classList.remove("active-tab"));
+        
+        // Yangisini aktiv qilish
+        element.classList.add("active-tab");
+        
+        renderStudents();
+    }
+
+    function renderStudents() {
+        const listContainer = document.getElementById("studentsList");
+        listContainer.innerHTML = ""; 
+        
+        if (!tanlanganGuruh || !oquvchilarBazi[tanlanganGuruh]) return;
+        joriyDavomat = {}; 
+
+        oquvchilarBazi[tanlanganGuruh].forEach((ism, index) => {
+            joriyDavomat[ism] = "🟢 Keldi";
+
+let row = document.createElement("div");
+            row.className = "student-row";
+            row.innerHTML = 
+                <div class="student-name">${index + 1}. ${ism}</div>
+                <div class="btn-group">
+                    <button class="btn-status active-keldi" id="keldi-${index}" onclick="setStatus('${ism.replace(/'/g, "\\'")}', 'Keldi', ${index})">Keldi</button>
+                    <button class="btn-status" id="kelmadi-${index}" onclick="setStatus('${ism.replace(/'/g, "\\'")}', 'Kelmadi', ${index})">Kelmadi</button>
+                    <button class="btn-status" id="kechikdi-${index}" onclick="setStatus('${ism.replace(/'/g, "\\'")}', 'Kechikdi', ${index})">Kech qoldi</button>
+                </div>
+            ;
+            listContainer.appendChild(row);
+        });
+    }
+
+    function setStatus(ism, status, index) {
+        document.getElementById(keldi-${index}).className = "btn-status";
+        document.getElementById(kelmadi-${index}).className = "btn-status";
+        document.getElementById(kechikdi-${index}).className = "btn-status";
+
+        if (status === 'Keldi') {
+            joriyDavomat[ism] = "🟢 Keldi";
+            document.getElementById(keldi-${index}).classList.add("active-keldi");
+        } else if (status === 'Kelmadi') {
+            joriyDavomat[ism] = "🔴 Kelmadi";
+            document.getElementById(kelmadi-${index}).classList.add("active-kelmadi");
+        } else if (status === 'Kechikdi') {
+            let minut = prompt(${ism} necha daqiqa kechikdi?, "15");
+            if (minut === null || minut === "") {
+                minut = "15"; 
+            }
+            joriyDavomat[ism] = 🟡 Kech qoldi (${minut} m);
+            document.getElementById(kechikdi-${index}).classList.add("active-kechikdi");
+        }
+    }
+
+    function sendViaTelegram() {
+        const sana = document.getElementById("dateInput").value;
+        if (!sana) return alert("Iltimos, sanani tanlang!");
+
+        const [y, o, k] = sana.split('-');
+        const chiroyliSana = ${k}.${o}.${y};
+
+        let xabar = 📝 <b>Davomat Hisoboti</b>\n;
+        xabar += 📆 <b>Sana:</b> ${chiroyliSana}\n;
+        xabar += 📘 <b>Guruh:</b> ${tanlanganGuruh}\n\n;
+
+        oquvchilarBazi[tanlanganGuruh].forEach(ism => {
+            xabar += 👤 ${ism} -> ${joriyDavomat[ism]}\n;
+        });
+
+        const tgUrl = https://t.me/share/url?url=${encodeURIComponent(xabar)};
+        window.open(tgUrl, '_blank');
+    }
+</script>
+</body>
+</html>
